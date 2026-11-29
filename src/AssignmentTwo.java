@@ -15,6 +15,9 @@
  * @version 1.0
  * @since   2026-11-29
  */
+import java.util.ArrayList;
+import java.util.Collections;
+
 public class AssignmentTwo {
 
     /**
@@ -31,7 +34,45 @@ public class AssignmentTwo {
         // and show that visitors can be ordered by age.
         // =====================================================================
         System.out.println("========== Part 1: Modelling the park's people ==========");
-        // TODO Part 1: implement Staff and Visitor classes and demonstrate them.
+
+        Staff staffA = new Staff(1001, "Mia Chen", 34, "Ride Operator");
+        Staff staffB = new Staff(1002, "Liam Patel", 28);
+        System.out.println(staffA);
+        System.out.println(staffB);
+
+        Visitor visitorA = new Visitor(2001, "Ava Wright", 32, "Season Pass");
+        Visitor visitorB = new Visitor(2002, "Noah Kim", 19);
+        Visitor visitorC = new Visitor(2003, "Emma Lopez", 45, "Day Pass");
+        Visitor visitorD = new Visitor(2004, "Jack Turner", 19);
+        System.out.println(visitorA);
+        System.out.println(visitorB);
+        System.out.println(visitorC);
+        System.out.println(visitorD);
+
+        // two objects sharing an id are recognised as the same person
+        Visitor visitorARepeat = new Visitor(2001, "Ava Wright", 32, "Season Pass");
+        System.out.println("visitorA and visitorARepeat are the same person: "
+                + visitorA.equals(visitorARepeat));
+
+        // a rejected value leaves the object in its previous, valid state
+        System.out.println("Attempt to set age -5: " + visitorA.setAge(-5)
+                + ", age is still " + visitorA.getAge());
+
+        // visitors can be ordered by age
+        ArrayList<Visitor> visitors = new ArrayList<Visitor>();
+        visitors.add(visitorA);
+        visitors.add(visitorB);
+        visitors.add(visitorC);
+        visitors.add(visitorD);
+        System.out.println("-- Waiting to be ordered --");
+        for (Visitor v : visitors) {
+            System.out.println("   " + v);
+        }
+        Collections.sort(visitors);
+        System.out.println("-- Ordered by age --");
+        for (Visitor v : visitors) {
+            System.out.println("   " + v);
+        }
 
         // =====================================================================
         // Part 2 - Modelling the park's attractions
@@ -41,8 +82,34 @@ public class AssignmentTwo {
         // the inspection.
         // =====================================================================
         System.out.println("========== Part 2: Modelling the park's attractions ==========");
-        // TODO Part 2: implement the Attraction family, Toilet and the
-        //              inspectable contract, then demonstrate them.
+        Ride coaster = new Ride(101, "Thunder Run", 2);
+        Show circus = new Show(102, "Sky Circus", 3);
+        Toilet toilet = new Toilet(103, "Main Gate Restrooms");
+        System.out.println(coaster);
+        System.out.println(circus);
+        System.out.println(toilet);
+
+        // an operator can be assigned, removed and assigned again
+        coaster.assignOperator(staffA);
+        circus.assignOperator(staffB);
+        System.out.println("Operator of " + coaster.getName() + ": " + coaster.getOperator().getName());
+        coaster.removeOperator();
+        System.out.println("Operator after removal: " + coaster.getOperator());
+        coaster.assignOperator(staffA);
+
+        // a ride is closed while a staff member inspects it
+        String rideOutcome = coaster.inspect(staffB);
+        System.out.println("Inspection recorded: " + rideOutcome);
+        System.out.println("Is the ride open during the inspection? " + coaster.isOpen());
+        coaster.finishInspection();
+        System.out.println("Is the ride open after the inspection? " + coaster.isOpen());
+
+        // a toilet does not extend Attraction but is inspectable in the same way
+        String toiletOutcome = toilet.inspect(staffA);
+        System.out.println("Inspection recorded: " + toiletOutcome);
+        System.out.println("Is the toilet open during the inspection? " + toilet.isOpen());
+        toilet.finishInspection();
+        System.out.println("Is the toilet open after the inspection? " + toilet.isOpen());
 
         // =====================================================================
         // Part 3 - The waiting line
@@ -50,7 +117,20 @@ public class AssignmentTwo {
         // remove the next visitor to be served, and display the line again.
         // =====================================================================
         System.out.println("========== Part 3: The waiting line ==========");
-        // TODO Part 3: add, remove and display visitors waiting in line.
+        coaster.addToQueue(visitorA);
+        coaster.addToQueue(visitorB);
+        coaster.addToQueue(visitorC);
+        System.out.println("-- Line before anybody is served --");
+        coaster.displayQueue();
+        Visitor nextVisitor = coaster.serveNextVisitor();
+        System.out.println("Visitor taken from the front of the line: " + nextVisitor);
+        System.out.println("-- Line after one visitor was removed --");
+        coaster.displayQueue();
+        coaster.serveNextVisitor();
+        coaster.serveNextVisitor();
+        System.out.println("-- Line once everybody has been removed --");
+        coaster.serveNextVisitor();
+        coaster.displayQueue();
 
         // =====================================================================
         // Part 4 - The visit history
@@ -59,8 +139,22 @@ public class AssignmentTwo {
         // both required orders.
         // =====================================================================
         System.out.println("========== Part 4: The visit history ==========");
-        // TODO Part 4: record, search, count and display the visit history
-        //              in two different orderings.
+        Visitor sameNameVisitor = new Visitor(2010, "Ava Wright", 22, "Day Pass");
+        coaster.recordInHistory(visitorD);
+        coaster.recordInHistory(visitorC);
+        coaster.recordInHistory(visitorA);
+        coaster.recordInHistory(sameNameVisitor);
+        coaster.recordInHistory(visitorB);
+        System.out.println("Visits recorded for " + coaster.getName() + ": " + coaster.historySize());
+        System.out.println("Has " + visitorA.getName() + " visited? " + coaster.hasVisited(visitorA));
+        Visitor stranger = new Visitor(2009, "Zoe Brooks", 21, "Day Pass");
+        System.out.println("Has " + stranger.getName() + " visited? " + coaster.hasVisited(stranger));
+        System.out.println("-- History in the order the visits were recorded --");
+        coaster.displayHistory();
+        System.out.println("-- History ordered by age --");
+        coaster.displayHistoryByAge();
+        System.out.println("-- History ordered by name and then age --");
+        coaster.displayHistoryByNameAndAge();
 
         // =====================================================================
         // Part 5 - Operating an attraction
@@ -71,8 +165,52 @@ public class AssignmentTwo {
         // going ahead to an empty house.
         // =====================================================================
         System.out.println("========== Part 5: Operating an attraction ==========");
-        // TODO Part 5: run cycles for rides and shows, covering both the
-        //              successful case and the refused case.
+        Ride ghostTrain = new Ride(104, "Ghost Train", 2);
+        System.out.println("-- Refused: no operator is assigned --");
+        ghostTrain.runCycle();
+        ghostTrain.assignOperator(staffA);
+        System.out.println("-- Refused: nobody is waiting --");
+        ghostTrain.runCycle();
+        ghostTrain.addToQueue(visitorB);
+        ghostTrain.addToQueue(visitorC);
+        System.out.println("-- Refused: the ride is closed for inspection --");
+        ghostTrain.inspect(staffB);
+        ghostTrain.runCycle();
+        ghostTrain.finishInspection();
+
+        System.out.println("-- A ride completing a cycle --");
+        ghostTrain.addToQueue(visitorD);
+        int rideCyclesBefore = ghostTrain.getCycleCount();
+        int rideServedBefore = ghostTrain.historySize();
+        ghostTrain.runCycle();
+        System.out.println("Waiting line after the cycle:");
+        ghostTrain.displayQueue();
+        System.out.println("Visit history after the cycle:");
+        ghostTrain.displayHistory();
+        System.out.println("Cycles before: " + rideCyclesBefore + ", cycles after: " + ghostTrain.getCycleCount());
+        System.out.println("Visitors served before: " + rideServedBefore
+                + ", visitors served after: " + ghostTrain.historySize());
+
+        System.out.println("-- Refused: a show with no operator --");
+        Show operatorlessShow = new Show(106, "River Dance", 2);
+        operatorlessShow.runCycle();
+
+        System.out.println("-- A show running to an empty house --");
+        Show nightParade = new Show(105, "Night Parade", 3);
+        nightParade.assignOperator(staffB);
+        nightParade.runCycle();
+        System.out.println("Cycles counted by the empty show: " + nightParade.getCycleCount());
+        nightParade.addToQueue(visitorA);
+        nightParade.addToQueue(visitorC);
+        nightParade.runCycle();
+        nightParade.displayHistory();
+
+        System.out.println("-- A show completing a full cycle --");
+        circus.addToQueue(visitorB);
+        circus.addToQueue(visitorD);
+        circus.runCycle();
+        circus.displayQueue();
+        circus.displayHistory();
 
         // =====================================================================
         // Part 6 - Managing the park
@@ -81,9 +219,21 @@ public class AssignmentTwo {
         // of distinct visitors across the whole park.
         // =====================================================================
         System.out.println("========== Part 6: Managing the park ==========");
-        // TODO Part 6: implement the park management class and demonstrate
-        //              lookup by identifier plus per-attraction and
-        //              park-wide (distinct) visitor counts.
+        ParkManager park = new ParkManager();
+        park.register(coaster);
+        park.register(circus);
+        park.register(ghostTrain);
+        park.register(nightParade);
+        System.out.println("-- Registering the same ride a second time --");
+        park.register(coaster);
+        System.out.println("-- Lookup by identifier --");
+        System.out.println("Attraction 102: " + park.findById(102));
+        System.out.println("Attraction 999: " + park.findById(999));
+        System.out.println("-- Every attraction in the park --");
+        park.displayAll();
+        System.out.println("-- Visitor totals --");
+        System.out.println("Seats served in total, a repeat visitor counted each time: " + park.totalSeatsServed());
+        System.out.println("Distinct visitors served anywhere in the park: " + park.distinctVisitorCount());
 
         // =====================================================================
         // Part 7 - Backing up and restoring the park
@@ -93,8 +243,32 @@ public class AssignmentTwo {
         // a missing or corrupted file.
         // =====================================================================
         System.out.println("========== Part 7: Backing up and restoring the park ==========");
-        // TODO Part 7: write the park's data to a file, read it back, and
-        //              handle missing / unreadable / malformed input gracefully.
+        Store store = new Store("park_data_A2.txt");
+        store.savePark(park);
+        ParkManager restoredPark = store.loadPark();
+        System.out.println("Attractions in the restored park: " + restoredPark.size());
+        restoredPark.displayAll();
+        System.out.println("-- Restored state of Thunder Run --");
+        Attraction restoredCoaster = restoredPark.findById(101);
+        System.out.println("Operator: " + restoredCoaster.getOperator());
+        System.out.println("Cycles: " + restoredCoaster.getCycleCount());
+        restoredCoaster.displayQueue();
+        restoredCoaster.displayHistory();
+        System.out.println("Seats served before saving: " + park.totalSeatsServed()
+                + ", after loading: " + restoredPark.totalSeatsServed()
+                + ", identical: " + (park.totalSeatsServed() == restoredPark.totalSeatsServed()));
+
+        System.out.println("-- Loading from a file that does not exist --");
+        Store missingStore = new Store("no_such_backup_A2.txt");
+        ParkManager emptyPark = missingStore.loadPark();
+        System.out.println("Attractions recovered: " + emptyPark.size());
+
+        System.out.println("-- Loading from a file holding malformed lines --");
+        Store corruptStore = new Store("park_corrupt_A2.txt");
+        corruptStore.writeCorruptDemoFile();
+        ParkManager partialPark = corruptStore.loadPark();
+        System.out.println("Attractions recovered: " + partialPark.size());
+        partialPark.displayAll();
 
         // =====================================================================
         // Part 8 - Running the park concurrently
@@ -103,9 +277,30 @@ public class AssignmentTwo {
         // served.
         // =====================================================================
         System.out.println("========== Part 8: Running the park concurrently ==========");
-        // TODO Part 8: run attractions concurrently, update the shared
-        //              park-wide total safely, and report the final total
-        //              once all of them have finished.
+        Ride cometCoaster = new Ride(201, "Comet Coaster", 2);
+        Show starlightShow = new Show(202, "Starlight Show", 2);
+        cometCoaster.assignOperator(staffA);
+        starlightShow.assignOperator(staffB);
+        for (int i = 0; i < 4; i++) {
+            cometCoaster.addToQueue(new Visitor(3001 + i, "Coaster Rider " + (i + 1), 20 + i, "Day Pass"));
+            starlightShow.addToQueue(new Visitor(3101 + i, "Show Guest " + (i + 1), 30 + i, "Season Pass"));
+        }
+        ParkTask coasterTask = new ParkTask(cometCoaster, 2);
+        ParkTask showTask = new ParkTask(starlightShow, 2);
+        System.out.println("Starting " + coasterTask.getName() + " and " + showTask.getName() + " together.");
+        coasterTask.start();
+        showTask.start();
+        try {
+            coasterTask.join();
+            showTask.join();
+        } catch (InterruptedException e) {
+            System.out.println("The main thread was interrupted while waiting: " + e.getMessage());
+        }
+        System.out.println("Comet Coaster cycles: " + cometCoaster.getCycleCount()
+                + ", visitors served: " + cometCoaster.historySize());
+        System.out.println("Starlight Show cycles: " + starlightShow.getCycleCount()
+                + ", visitors served: " + starlightShow.historySize());
+        System.out.println("Total visitors served across the park: " + ParkTask.getTotalServed());
 
         System.out.println("========== Simulation finished ==========");
     }
