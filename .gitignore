@@ -39,6 +39,7 @@ Thumbs.db
 # Park data files produced at runtime (backup/restore demo output)
 park_data*.txt
 park_backup*.txt
+park_corrupt*.txt
 
 # Scratch file used while recording activity
 Scratch.java
