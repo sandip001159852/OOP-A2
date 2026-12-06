@@ -1,9 +1,11 @@
 /**
  * A show that runs whenever an operator is present, even when nobody is waiting.
+ * A show is just performers on a stage and does not need to be inspected, so unlike a
+ * ride it does not honour the Inspectable contract and can never be closed for inspection.
  * @author Yang Cao
- * @version 1.0
+ * @version 1.1
  */
-public class Show extends Attraction implements Inspectable {
+public class Show extends Attraction {
 
     /** Creates a show with its identifier, name and seats per cycle. */
     public Show(int id, String name, int capacity) { super(id, name, capacity); }
@@ -15,39 +17,18 @@ public class Show extends Attraction implements Inspectable {
     @Override
     public void runCycle() {
         String label = "Show " + getName() + " cycle " + (getCycleCount() + 1);
-        if (!isOpen()) {
-            System.out.println("[CYCLE] " + label + " REFUSED: the show is closed for inspection.");
-            return;
-        }
         if (getOperator() == null) {
             System.out.println("[CYCLE] " + label + " REFUSED: no operator is assigned.");
             return;
         }
-        if (getQueue().isEmpty()) {
+        if (isQueueEmpty()) {
             System.out.println("[CYCLE] " + label + " starts with an empty house: nobody is waiting.");
         } else {
-            System.out.println("[CYCLE] " + label + " starts with " + getQueue().size()
+            System.out.println("[CYCLE] " + label + " starts with " + queueSize()
                     + " visitor(s) waiting and " + getCapacity() + " seat(s) available.");
         }
         int served = serveFromLine(getCapacity());
         System.out.println("[CYCLE] " + label + " finished: " + served
                 + " visitor(s) served, cycle count is now " + getCycleCount() + ".");
-    }
-
-    /** Has the given staff member inspect the show, which stays closed during the inspection. */
-    @Override
-    public String inspect(Staff inspector) {
-        close();
-        String outcome = "[INSPECT] " + inspector.getName() + " inspected show " + getName()
-                + " (" + getId() + "); open during the inspection? " + isOpen();
-        System.out.println(outcome);
-        return outcome;
-    }
-
-    /** Ends the inspection and re-opens the show. */
-    @Override
-    public void finishInspection() {
-        open();
-        System.out.println("[INSPECT] Show " + getName() + " is open again after the inspection.");
     }
 }

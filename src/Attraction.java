@@ -1,11 +1,21 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
 
 /**
  * Abstract base for anything in the park that serves visitors in cycles.
  * It owns the waiting line, the visit history, the operator and the cycle count.
+ *
+ * <p>The waiting line is a {@code Queue} backed by a {@code LinkedList}: visitors are served
+ * strictly in the order they arrived, and a queue makes that rule part of the data structure
+ * rather than something every caller has to remember. {@code LinkedList} adds and removes at
+ * both ends in constant time, so taking the next visitor from the front never has to shift the
+ * rest of the line along, and it imposes no ordering or uniqueness of its own.</p>
+ *
  * @author Yang Cao
- * @version 1.0
+ * @version 1.2
  */
 public abstract class Attraction {
 
@@ -13,10 +23,9 @@ public abstract class Attraction {
     private String name;
     private int capacity;
     private int cycleCount;
-    private boolean closed;
     private Staff operator;
-    private ArrayList<Visitor> queue;
-    private ArrayList<Visitor> history;
+    private Queue<Visitor> queue;
+    private List<Visitor> history;
 
     /** Creates an attraction with its identifier, name and seats per cycle. */
     public Attraction(int id, String name, int capacity) {
@@ -24,8 +33,7 @@ public abstract class Attraction {
         this.name = name;
         this.capacity = capacity;
         this.cycleCount = 0;
-        this.closed = false;
-        this.queue = new ArrayList<Visitor>();
+        this.queue = new LinkedList<Visitor>();
         this.history = new ArrayList<Visitor>();
     }
 
@@ -39,17 +47,19 @@ public abstract class Attraction {
     public int getCycleCount() { return cycleCount; }
     /** Returns the staff member operating this attraction, or null when there is none. */
     public Staff getOperator() { return operator; }
-    /** Returns the waiting line. */
-    public ArrayList<Visitor> getQueue() { return queue; }
-    /** Returns the visit history. */
-    public ArrayList<Visitor> getHistory() { return history; }
 
-    /** Returns true when the attraction is open to visitors. */
-    public boolean isOpen() { return !closed; }
-    /** Closes the attraction, for example while it is being inspected. */
-    public void close() { closed = true; }
-    /** Re-opens the attraction after an inspection. */
-    public void open() { closed = false; }
+    /** Returns how many visitors are waiting. */
+    public int queueSize() { return queue.size(); }
+    /** Returns true when nobody is waiting. */
+    public boolean isQueueEmpty() { return queue.isEmpty(); }
+    /** Returns a copy of the waiting line, in arrival order, so the caller cannot alter ours. */
+    public List<Visitor> queueSnapshot() { return new ArrayList<Visitor>(queue); }
+
+    /** Returns how many visits have been recorded. */
+    public int historySize() { return history.size(); }
+    /** Returns a copy of the history in the order the visits were recorded. */
+    public List<Visitor> historySnapshot() { return new ArrayList<Visitor>(history); }
+
     /** Restores the cycle count when a park is loaded from storage. */
     public void setCycleCount(int cycleCount) { this.cycleCount = cycleCount; }
 
@@ -81,17 +91,22 @@ public abstract class Attraction {
 
     /** Adds a visitor to the end of the waiting line. */
     public void addToQueue(Visitor visitor) {
-        queue.add(visitor);
-        System.out.println("[QUEUE] " + visitor.getName() + " joined the line for " + name + " at position " + queue.size() + ".");
+        if (visitor == null) {
+            System.out.println("[FAIL] Nobody can join the line for " + name + ": no visitor was given.");
+            return;
+        }
+        queue.offer(visitor);
+        System.out.println("[QUEUE] " + visitor.getName() + " joined the line for " + name
+                + " at position " + queue.size() + ".");
     }
 
     /** Removes and returns the visitor who has waited longest, or null when nobody is waiting. */
     public Visitor serveNextVisitor() {
-        if (queue.isEmpty()) {
+        Visitor next = queue.poll();
+        if (next == null) {
             System.out.println("[QUEUE] Nobody is waiting for " + name + ".");
             return null;
         }
-        Visitor next = queue.remove(0);
         System.out.println("[QUEUE] " + next.getName() + " was removed from the line for " + name + ".");
         return next;
     }
@@ -103,29 +118,34 @@ public abstract class Attraction {
             System.out.println("        (empty)");
             return;
         }
-        for (int i = 0; i < queue.size(); i++) {
-            System.out.println("        " + (i + 1) + ". " + queue.get(i));
+        int position = 1;
+        for (Visitor visitor : queue) {
+            System.out.println("        " + position + ". " + visitor);
+            position++;
         }
     }
 
     /** Records a visitor in the visit history. */
     public void recordInHistory(Visitor visitor) {
+        if (visitor == null) {
+            System.out.println("[FAIL] Nobody can be recorded in the history of " + name
+                    + ": no visitor was given.");
+            return;
+        }
         history.add(visitor);
-        System.out.println("[HISTORY] " + visitor.getName() + " was recorded in the history of " + name + ".");
+        System.out.println("[HISTORY] " + visitor.getName() + " was recorded in the history of "
+                + name + ".");
     }
 
     /** Returns true when this visitor already appears in the history. */
     public boolean hasVisited(Visitor visitor) {
-        for (int i = 0; i < history.size(); i++) {
-            if (history.get(i).equals(visitor)) {
+        for (Visitor recorded : history) {
+            if (recorded.equals(visitor)) {
                 return true;
             }
         }
         return false;
     }
-
-    /** Returns how many visits have been recorded. */
-    public int historySize() { return history.size(); }
 
     /** Displays the whole history in the order the visits were recorded. */
     public void displayHistory() {
@@ -134,64 +154,52 @@ public abstract class Attraction {
             System.out.println("        (empty)");
             return;
         }
-        for (int i = 0; i < history.size(); i++) {
-            System.out.println("        " + (i + 1) + ". " + history.get(i));
+        int position = 1;
+        for (Visitor visitor : history) {
+            System.out.println("        " + position + ". " + visitor);
+            position++;
         }
     }
 
-    /** Displays the history ordered by age, youngest first, using Visitor's Comparable. */
+    /** Displays the history ordered by age, youngest first, using Visitor's natural ordering. */
     public void displayHistoryByAge() {
-        ArrayList<Visitor> ordered = new ArrayList<Visitor>(history);
+        List<Visitor> ordered = new ArrayList<Visitor>(history);
         Collections.sort(ordered);
         System.out.println("[HISTORY] Visit history of " + name + " ordered by age:");
-        for (int i = 0; i < ordered.size(); i++) {
-            System.out.println("        " + (i + 1) + ". " + ordered.get(i));
+        int position = 1;
+        for (Visitor visitor : ordered) {
+            System.out.println("        " + position + ". " + visitor);
+            position++;
         }
     }
 
-    /** Displays the history ordered by name and then age, using a hand-written insertion sort. */
+    /**
+     * Displays the history ordered by name and then age, using an external Comparator so that
+     * a second ordering can be supplied without touching Visitor's natural ordering.
+     */
     public void displayHistoryByNameAndAge() {
-        ArrayList<Visitor> ordered = new ArrayList<Visitor>(history);
-        sortByNameThenAge(ordered);
+        List<Visitor> ordered = new ArrayList<Visitor>(history);
+        Collections.sort(ordered, new VisitorNameThenAgeComparator());
         System.out.println("[HISTORY] Visit history of " + name + " ordered by name then age:");
-        for (int i = 0; i < ordered.size(); i++) {
-            System.out.println("        " + (i + 1) + ". " + ordered.get(i));
+        int position = 1;
+        for (Visitor visitor : ordered) {
+            System.out.println("        " + position + ". " + visitor);
+            position++;
         }
-    }
-
-    /** Orders a copy of the given list by name and then age with an insertion sort. */
-    private static void sortByNameThenAge(ArrayList<Visitor> list) {
-        for (int i = 1; i < list.size(); i++) {
-            Visitor key = list.get(i);
-            int j = i - 1;
-            while (j >= 0 && comesAfter(list.get(j), key)) {
-                list.set(j + 1, list.get(j));
-                j--;
-            }
-            list.set(j + 1, key);
-        }
-    }
-
-    /** Returns true when the first visitor should be ordered after the second by name then age. */
-    private static boolean comesAfter(Visitor first, Visitor second) {
-        int byName = first.getName().compareTo(second.getName());
-        if (byName > 0) {
-            return true;
-        }
-        if (byName < 0) {
-            return false;
-        }
-        return first.getAge() > second.getAge();
     }
 
     /** Serves up to the given number of visitors from the front of the line and counts one cycle. */
     protected int serveFromLine(int seats) {
         int served = 0;
-        while (served < seats && !queue.isEmpty()) {
-            Visitor visitor = queue.remove(0);
+        while (served < seats) {
+            Visitor visitor = queue.poll();
+            if (visitor == null) {
+                break;
+            }
             history.add(visitor);
             served++;
-            System.out.println("        " + visitor.getName() + " entered " + name + " and was moved to the history.");
+            System.out.println("        " + visitor.getName() + " entered " + name
+                    + " and was moved to the history.");
         }
         cycleCount++;
         return served;
@@ -207,6 +215,9 @@ public abstract class Attraction {
         return getType() + "[id=" + id + ", name=" + name + ", capacity=" + capacity
                 + ", waiting=" + queue.size() + ", served=" + history.size()
                 + ", cycles=" + cycleCount + ", operator=" + operatorName
-                + ", open=" + !closed + "]";
+                + extraDetails() + "]";
     }
+
+    /** Returns any extra state a concrete kind of attraction adds, for printing. */
+    protected String extraDetails() { return ""; }
 }

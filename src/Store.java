@@ -6,6 +6,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * Saves a park to a plain text file and loads it back with buffered readers and writers.
@@ -28,9 +29,8 @@ public class Store {
         BufferedWriter writer = null;
         try {
             writer = new BufferedWriter(new FileWriter(fileName));
-            ArrayList<Attraction> all = park.getAllAttractions();
-            for (int i = 0; i < all.size(); i++) {
-                Attraction attraction = all.get(i);
+            List<Attraction> all = park.getAllAttractions();
+            for (Attraction attraction : all) {
                 writer.write("ATTRACTION," + attraction.getId() + "," + attraction.getType() + ","
                         + attraction.getName() + "," + attraction.getCapacity() + ","
                         + attraction.getCycleCount());
@@ -41,16 +41,14 @@ public class Store {
                             + operator.getName() + "," + operator.getAge() + "," + operator.getRole());
                     writer.newLine();
                 }
-                ArrayList<Visitor> queue = attraction.getQueue();
-                for (int j = 0; j < queue.size(); j++) {
-                    Visitor visitor = queue.get(j);
+                List<Visitor> queue = attraction.queueSnapshot();
+                for (Visitor visitor : queue) {
                     writer.write("QUEUE," + attraction.getId() + "," + visitor.getId() + ","
                             + visitor.getName() + "," + visitor.getAge() + "," + visitor.getTicketType());
                     writer.newLine();
                 }
-                ArrayList<Visitor> history = attraction.getHistory();
-                for (int j = 0; j < history.size(); j++) {
-                    Visitor visitor = history.get(j);
+                List<Visitor> history = attraction.historySnapshot();
+                for (Visitor visitor : history) {
                     writer.write("HISTORY," + attraction.getId() + "," + visitor.getId() + ","
                             + visitor.getName() + "," + visitor.getAge() + "," + visitor.getTicketType());
                     writer.newLine();
@@ -116,11 +114,11 @@ public class Store {
                                     toInt(parts.get(4)), parts.get(5)));
                         } else if (tag.equals("QUEUE")) {
                             Attraction attraction = lookup(byId, parts.get(1));
-                            attraction.getQueue().add(new Visitor(toInt(parts.get(2)), parts.get(3),
+                            attraction.addToQueue(new Visitor(toInt(parts.get(2)), parts.get(3),
                                     toInt(parts.get(4)), parts.get(5)));
                         } else if (tag.equals("HISTORY")) {
                             Attraction attraction = lookup(byId, parts.get(1));
-                            attraction.getHistory().add(new Visitor(toInt(parts.get(2)), parts.get(3),
+                            attraction.recordInHistory(new Visitor(toInt(parts.get(2)), parts.get(3),
                                     toInt(parts.get(4)), parts.get(5)));
                         } else {
                             throw new IllegalArgumentException("unknown record type " + tag);

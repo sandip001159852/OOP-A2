@@ -77,9 +77,10 @@ public class AssignmentTwo {
         // =====================================================================
         // Part 2 - Modelling the park's attractions
         // Create at least one Ride, one Show and one Toilet; assign and remove
-        // an operator; have a staff member inspect a Ride and a Toilet,
-        // recording the outcome and showing the object is closed during
-        // the inspection.
+        // an operator; have a staff member inspect a Ride and a Toilet through the
+        // shared Inspectable contract, recording the outcome and showing the object
+        // is closed during the inspection. A Show is not inspectable and is not
+        // passed to the inspection method at all.
         // =====================================================================
         System.out.println("========== Part 2: Modelling the park's attractions ==========");
         Ride coaster = new Ride(101, "Thunder Run", 2);
@@ -97,16 +98,20 @@ public class AssignmentTwo {
         System.out.println("Operator after removal: " + coaster.getOperator());
         coaster.assignOperator(staffA);
 
-        // a ride is closed while a staff member inspects it
-        String rideOutcome = coaster.inspect(staffB);
-        System.out.println("Inspection recorded: " + rideOutcome);
+        // one staff member carries out any inspection through the shared Inspectable contract,
+        // so the same method serves a ride and a toilet even though they share no ancestor;
+        // a show is not inspectable and is deliberately left out
+        String rideOutcome = staffB.performInspection(coaster);
+        System.out.println("Inspection recorded on the ride: " + coaster.getLastInspectionResult());
         System.out.println("Is the ride open during the inspection? " + coaster.isOpen());
         coaster.finishInspection();
         System.out.println("Is the ride open after the inspection? " + coaster.isOpen());
 
-        // a toilet does not extend Attraction but is inspectable in the same way
-        String toiletOutcome = toilet.inspect(staffA);
-        System.out.println("Inspection recorded: " + toiletOutcome);
+        // a toilet does not extend Attraction but is inspectable in exactly the same way
+        String toiletOutcome = staffA.performInspection(toilet);
+        System.out.println("Inspection recorded on the toilet: " + toilet.getLastInspectionResult());
+        System.out.println("Outcomes returned to the caller: " + rideOutcome.length()
+                + " and " + toiletOutcome.length() + " characters.");
         System.out.println("Is the toilet open during the inspection? " + toilet.isOpen());
         toilet.finishInspection();
         System.out.println("Is the toilet open after the inspection? " + toilet.isOpen());
@@ -174,7 +179,7 @@ public class AssignmentTwo {
         ghostTrain.addToQueue(visitorB);
         ghostTrain.addToQueue(visitorC);
         System.out.println("-- Refused: the ride is closed for inspection --");
-        ghostTrain.inspect(staffB);
+        staffB.performInspection(ghostTrain);
         ghostTrain.runCycle();
         ghostTrain.finishInspection();
 

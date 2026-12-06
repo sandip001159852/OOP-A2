@@ -32,9 +32,9 @@ public class ParkTask extends Thread {
     @Override
     public void run() {
         for (int i = 0; i < rounds; i++) {
-            int before = attraction.getHistory().size();
+            int before = attraction.historySize();
             attraction.runCycle();
-            int served = attraction.getHistory().size() - before;
+            int served = attraction.historySize() - before;
             if (served > 0) {
                 addServed(served);
             }

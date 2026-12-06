@@ -9,6 +9,7 @@ public class Staff {
     private String name;
     private int age;
     private String role;
+    private int inspectionsPerformed;
     /** Creates a staff member with all details supplied. */
     public Staff(int id, String name, int age, String role) {
         setId(id);
@@ -28,6 +29,26 @@ public class Staff {
     public int getAge() { return age; }
     /** Returns the role. */
     public String getRole() { return role; }
+    /** Returns how many inspections this staff member has carried out. */
+    public int getInspectionsPerformed() { return inspectionsPerformed; }
+
+    /**
+     * Carries out an inspection of anything that honours the Inspectable contract, whether that
+     * is a ride or a facility such as a toilet, and returns the recorded outcome.
+     * @param facility the thing to inspect, or null when there is nothing to inspect
+     * @return the outcome of the inspection, or null when no facility was supplied
+     */
+    public String performInspection(Inspectable facility) {
+        if (facility == null) {
+            System.out.println("[FAIL] " + name + " was asked to inspect nothing at all.");
+            return null;
+        }
+        String outcome = facility.inspect(this);
+        inspectionsPerformed++;
+        System.out.println("[INSPECT] " + name + " has now carried out " + inspectionsPerformed
+                + " inspection(s).");
+        return outcome;
+    }
     /** Sets the id; rejects non-positive values. */
     public boolean setId(int id) {
         if (id <= 0) {

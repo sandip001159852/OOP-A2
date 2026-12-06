@@ -1,11 +1,15 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 
 /**
  * Holds every attraction in the park and answers park-wide questions about them.
+ * Attractions are keyed by their identifier in a HashMap, so a lookup by id is a single step
+ * rather than a search, and distinct visitors are united in a HashSet, which keeps one copy of
+ * each visitor and relies on Visitor's equals and hashCode.
  * @author Yang Cao
- * @version 1.0
+ * @version 1.1
  */
 public class ParkManager {
 
@@ -35,20 +39,15 @@ public class ParkManager {
     public int size() { return attractions.size(); }
 
     /** Returns every registered attraction. */
-    public ArrayList<Attraction> getAllAttractions() {
-        ArrayList<Attraction> all = new ArrayList<Attraction>();
-        for (Attraction attraction : attractions.values()) {
-            all.add(attraction);
-        }
-        return all;
+    public List<Attraction> getAllAttractions() {
+        return new ArrayList<Attraction>(attractions.values());
     }
 
     /** Returns the total number of seats served, counting a repeat visitor again each time. */
     public int totalSeatsServed() {
         int total = 0;
-        ArrayList<Attraction> all = getAllAttractions();
-        for (int i = 0; i < all.size(); i++) {
-            total = total + all.get(i).getHistory().size();
+        for (Attraction attraction : getAllAttractions()) {
+            total = total + attraction.historySize();
         }
         return total;
     }
@@ -56,11 +55,9 @@ public class ParkManager {
     /** Returns how many distinct visitors have been served anywhere in the park. */
     public int distinctVisitorCount() {
         HashSet<Visitor> seen = new HashSet<Visitor>();
-        ArrayList<Attraction> all = getAllAttractions();
-        for (int i = 0; i < all.size(); i++) {
-            ArrayList<Visitor> history = all.get(i).getHistory();
-            for (int j = 0; j < history.size(); j++) {
-                seen.add(history.get(j));
+        for (Attraction attraction : getAllAttractions()) {
+            for (Visitor visitor : attraction.historySnapshot()) {
+                seen.add(visitor);
             }
         }
         return seen.size();
@@ -68,10 +65,10 @@ public class ParkManager {
 
     /** Displays every attraction with its waiting and served counts. */
     public void displayAll() {
-        ArrayList<Attraction> all = getAllAttractions();
+        List<Attraction> all = getAllAttractions();
         System.out.println("[PARK] " + all.size() + " attraction(s) registered:");
-        for (int i = 0; i < all.size(); i++) {
-            System.out.println("        " + all.get(i));
+        for (Attraction attraction : all) {
+            System.out.println("        " + attraction);
         }
     }
 }

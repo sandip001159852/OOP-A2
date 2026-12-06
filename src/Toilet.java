@@ -1,19 +1,23 @@
 /**
  * A park toilet that can be inspected and is closed while the inspection runs.
+ * A toilet is a facility rather than an attraction, so it shares nothing with Ride and Show
+ * beyond the Inspectable contract itself.
  * @author Yang Cao
- * @version 1.0
+ * @version 1.1
  */
 public class Toilet implements Inspectable {
 
     private int id;
     private String name;
     private boolean open;
+    private String lastInspection;
 
     /** Creates an open toilet with its identifier and name. */
     public Toilet(int id, String name) {
         this.id = id;
         this.name = name;
         this.open = true;
+        this.lastInspection = "no inspection has been carried out yet";
     }
 
     /** Returns the identifier. */
@@ -27,10 +31,10 @@ public class Toilet implements Inspectable {
     @Override
     public String inspect(Staff inspector) {
         this.open = false;
-        String outcome = "[INSPECT] " + inspector.getName() + " inspected toilet " + name
-                + " (" + id + "); open during the inspection? " + this.open;
-        System.out.println(outcome);
-        return outcome;
+        this.lastInspection = "[INSPECT] " + inspector.getName() + " inspected toilet " + name
+                + " (" + id + ") and closed it; open during the inspection? " + this.open;
+        System.out.println(this.lastInspection);
+        return this.lastInspection;
     }
 
     /** Ends the inspection and re-opens the toilet. */
@@ -39,6 +43,9 @@ public class Toilet implements Inspectable {
         this.open = true;
         System.out.println("[INSPECT] Toilet " + name + " is open again after the inspection.");
     }
+
+    /** Returns the outcome of the most recent inspection. */
+    @Override public String getLastInspectionResult() { return lastInspection; }
 
     /** Returns the toilet in a readable form. */
     @Override
