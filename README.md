@@ -33,9 +33,20 @@ reported to the console so the whole simulation can be followed from the output.
 ```
 A2-YangCao/
 ├── src/
-│   └── AssignmentTwo.java    # Main class holding the demonstration for all 8 parts
-├── .gitignore                # Git ignore rules
-└── README.md                 # This file
+│   ├── AssignmentTwo.java                    # Main class holding the demonstration for all 8 parts
+│   ├── Staff.java                            # Park staff who operate attractions
+│   ├── Visitor.java                          # Park visitor, ordered by age
+│   ├── Attraction.java                       # Common attraction machinery
+│   ├── Inspectable.java                      # The inspectable contract
+│   ├── Ride.java                             # Ride with its own cycle rule
+│   ├── Show.java                             # Show with its own cycle rule
+│   ├── Toilet.java                           # Inspectable facility
+│   ├── VisitorNameThenAgeComparator.java     # Second ordering for the visit history
+│   ├── ParkManager.java                      # Park-wide management
+│   ├── Store.java                            # Backup and restore
+│   └── ParkTask.java                         # Concurrent cycle task
+├── .gitignore                                # Git ignore rules
+└── README.md                                 # This file
 ```
 
 ## The Eight Parts
@@ -56,7 +67,7 @@ A2-YangCao/
 Compile and run from the project root:
 
 ```
-javac -d out src/AssignmentTwo.java
+javac -encoding UTF-8 -d out src/*.java
 java -cp out AssignmentTwo
 ```
 

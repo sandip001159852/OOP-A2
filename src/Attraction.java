@@ -60,8 +60,13 @@ public abstract class Attraction {
     /** Returns a copy of the history in the order the visits were recorded. */
     public List<Visitor> historySnapshot() { return new ArrayList<Visitor>(history); }
 
-    /** Restores the cycle count when a park is loaded from storage. */
-    public void setCycleCount(int cycleCount) { this.cycleCount = cycleCount; }
+    /** Restores the cycle count when a park is loaded from storage; rejects negative values. */
+    public void setCycleCount(int cycleCount) {
+        if (cycleCount < 0) {
+            throw new IllegalArgumentException("Cycle count cannot be negative: " + cycleCount);
+        }
+        this.cycleCount = cycleCount;
+    }
 
     /** Assigns a staff member to operate this attraction. */
     public void assignOperator(Staff staff) {

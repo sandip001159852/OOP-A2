@@ -5,17 +5,20 @@
  * @version 1.0
  */
 public class Staff {
-    private int id;
+    private final int id;
     private String name;
     private int age;
     private String role;
     private int inspectionsPerformed;
     /** Creates a staff member with all details supplied. */
     public Staff(int id, String name, int age, String role) {
-        setId(id);
-        setName(name);
-        setAge(age);
-        setRole(role);
+        if (id <= 0) {
+            throw new IllegalArgumentException("Staff id must be positive: " + id);
+        }
+        this.id = id;
+        if (!setName(name) || !setAge(age) || !setRole(role)) {
+            throw new IllegalArgumentException("Invalid staff details for id " + id);
+        }
     }
     /** Creates a staff member without a role, defaulting to "Attendant". */
     public Staff(int id, String name, int age) {
@@ -48,15 +51,6 @@ public class Staff {
         System.out.println("[INSPECT] " + name + " has now carried out " + inspectionsPerformed
                 + " inspection(s).");
         return outcome;
-    }
-    /** Sets the id; rejects non-positive values. */
-    public boolean setId(int id) {
-        if (id <= 0) {
-            System.out.println("[FAIL] Staff id must be a positive number: " + id);
-            return false;
-        }
-        this.id = id;
-        return true;
     }
     /** Sets the name; rejects null or blank values. */
     public boolean setName(String name) {

@@ -16,6 +16,12 @@ public class VisitorNameThenAgeComparator implements Comparator<Visitor> {
         if (byName != 0) {
             return byName;
         }
-        return Integer.compare(first.getAge(), second.getAge());
+        if (first.getAge() < second.getAge()) {
+            return -1;
+        }
+        if (first.getAge() > second.getAge()) {
+            return 1;
+        }
+        return 0;
     }
 }

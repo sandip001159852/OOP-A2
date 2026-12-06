@@ -6,16 +6,19 @@
  * @version 1.0
  */
 public class Visitor implements Comparable<Visitor> {
-    private int id;
+    private final int id;
     private String name;
     private int age;
     private String ticketType;
     /** Creates a visitor with all details supplied. */
     public Visitor(int id, String name, int age, String ticketType) {
-        setId(id);
-        setName(name);
-        setAge(age);
-        setTicketType(ticketType);
+        if (id <= 0) {
+            throw new IllegalArgumentException("Visitor id must be positive: " + id);
+        }
+        this.id = id;
+        if (!setName(name) || !setAge(age) || !setTicketType(ticketType)) {
+            throw new IllegalArgumentException("Invalid visitor details for id " + id);
+        }
     }
     /** Creates a visitor without a ticket type, defaulting to "Day Pass". */
     public Visitor(int id, String name, int age) {
@@ -29,15 +32,6 @@ public class Visitor implements Comparable<Visitor> {
     public int getAge() { return age; }
     /** Returns the ticket type. */
     public String getTicketType() { return ticketType; }
-    /** Sets the id; rejects non-positive values. */
-    public boolean setId(int id) {
-        if (id <= 0) {
-            System.out.println("[FAIL] Visitor id must be a positive number: " + id);
-            return false;
-        }
-        this.id = id;
-        return true;
-    }
     /** Sets the name; rejects null or blank values. */
     public boolean setName(String name) {
         if (name == null || name.trim().isEmpty()) {
