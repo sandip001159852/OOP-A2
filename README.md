@@ -2,18 +2,8 @@
 
 Theme Park Attraction and Visitor Management System — Java implementation.
 
-## Course Information
-
-| Item | Detail |
-|---|---|
-| Unit | PROG2004 Object Oriented Programming |
-| Term | Term 5, 2026 |
-| Assessment | Assessment 2 (Portfolio/programming) |
-| Author | Yang Cao |
-| Due Date | Monday of Week 7, 07 Dec 2026 at 11:59 pm |
-| Weight | 60% |
-| Mode | Individual |
-
+GitHub :https://github.com/sandip001159852/OOP-A2
+OneDrive: https://scuonline-my.sharepoint.com/personal/y_cao_29_student_scu_edu_au/_layouts/15/stream.aspx?id=%2Fpersonal%2Fy%5Fcao%5F29%5Fstudent%5Fscu%5Fedu%5Fau%2FDocuments%2FYangCao%20OOP%20A2%2Emp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&ga=1&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E45689f15%2Dbbc0%2D41e0%2D9682%2D1e4d5d84d7d3
 ## Project Overview
 
 This project builds the backbone of a theme park attraction and visitor management
