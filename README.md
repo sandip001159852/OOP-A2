@@ -75,10 +75,4 @@ Requirements: JDK 8 or later (developed and verified on JDK 21).
 
 ## Academic Integrity
 
-This assessment is classified as GenAI use Level 2. GenAI may be used to research
-ideas, assist with learning, and assist with debugging. GenAI may not be used to
-write the solution's code, to write the code documentation comments, or to create
-the explanatory video.
-
-Only programming concepts, techniques and libraries covered in the unit materials
-(Modules 3–6) are used in this project.
+I did not use any generative AI tool to complete this assignment. Every part of the submitted work — all twelve source files, their comments, and this report — is my own work, 
