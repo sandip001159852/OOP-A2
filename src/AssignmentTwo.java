@@ -13,7 +13,6 @@
  *
  * @author  Yang Cao
  * @version 1.0
- * @since   2026-11-29
  */
 import java.util.ArrayList;
 import java.util.Collections;
